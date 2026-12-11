@@ -7,8 +7,8 @@ import { loadApp, sharedMailboxSeed } from "./helpers/real-db.mjs";
 
 const { app, newDatabase } = await loadApp("jmap-draft-body", `
 	export { FileBucket } from "./server/runtime/file-bucket.ts";
-	export { storeUpload } from "./src/lib/jmap/blobs.ts";
-	export { processRequest } from "./src/lib/jmap/processor.ts";
+	export { storeUpload } from "./packages/plugin-app-email/src/jmap/blobs.ts";
+	export { processRequest } from "./packages/plugin-app-email/src/jmap/processor.ts";
 `);
 
 async function fixture(t) {
@@ -122,7 +122,7 @@ test("Email/set does not create a partial draft if a structured attachment is mi
 test("Email/set rejects an oversized upload before reading or saving it", async (t) => {
 	const { ctx, sqlite } = await fixture(t);
 	ctx.env.BUCKET.get = async () => ({
-		size: 51_000_000,
+		size: 101_000_000,
 		arrayBuffer() { assert.fail("The oversized upload should not be read"); },
 	});
 	const result = await createDraft(ctx, {
